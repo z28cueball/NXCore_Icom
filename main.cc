@@ -54,6 +54,7 @@ struct rpt {
 	unsigned int last_tg;  // used for talk group hold time
 	unsigned int *tg_list;   // if a talkgroup isn't in this list, it isn't repeated
 	unsigned int *tac_list; // list of tactical talkgroups
+    unsigned int tg_num; // number of talkgroups (avoid TG 0 issue)
 	int uid; // need this for Kenwood udp 64001 data
 	int tx_uid; // UID during transmit
 	int stealth; // true if keep alive needed
@@ -428,7 +429,7 @@ int tg_lookup(int GID, int i)
 	int j;
 
 	j = 0;
-	while (repeater[i].tg_list[j] != 0)
+	while (j < repeater[i].tg_num)
 	{
 		if (repeater[i].tg_list[j++] == GID)
 			return(j-1);
@@ -739,6 +740,7 @@ int main(int argc, char *argv[])
 		repeater[i].tg_list = (unsigned int *)calloc(tg_elems.size()+1,sizeof(int));
 		std::cout << "Talkgroups " << tg_elems.size() << std::endl; 
 		std::cout << "Repeater " << elems[i] << "  Talkgroups: ";
+		repeater[i].tg_num = tg_elems.size(); //avoid TG 0 issue
 
 		for(j = 0; j < tg_elems.size(); j++)
 		{
